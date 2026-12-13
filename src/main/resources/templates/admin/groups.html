@@ -2,21 +2,12 @@
 <html xmlns:th="http://www.thymeleaf.org">
 
 <head>
-        <title th:if="${project.id == 1}">LTRAD Group</title>
-        <title th:if="${project.id == 51}">FIRE Group</title>
-        <title th:if="${project.id == 101}">VOLCANO Group</title>
+        <title th:text="${project.name} + ' Group'">Group</title>
 
         <link href="https://fonts.googleapis.com/css2?family=Roboto&display=swap" rel="stylesheet">
         <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.3/dist/leaflet.css" />
-        <!-- CSS per LTRAD -->
-        <link rel="stylesheet" th:if="${project.id == 1}" th:href="@{/css/ltradGroups.css}" />
-
-        <!-- CSS per progetto FIRE -->
-        <link rel="stylesheet" th:if="${project.id == 51}" th:href="@{/css/fireGroups.css}" />
-
-
-        <!-- CSS per progetto VOLCANO -->
-        <link rel="stylesheet" th:if="${project.id == 101}" th:href="@{/css/volcanoGroups.css}" />
+        <!-- Foglio di stile del progetto, scelto dal suo tema -->
+        <link rel="stylesheet" th:href="@{'/css/' + ${project.theme} + 'Groups.css'}" />
 
         <!-- CSS generico per il pulsante del bot-->
         <link rel="stylesheet" th:href="@{/css/groupsCommon.css}" />
@@ -27,12 +18,8 @@
 <body>
         <header id="navbar" class="navbar">
                 <div class="nav-left">
-                        <h1><a th:if="${project.id == 1}" th:href="@{'/success'(projectId=${project.id})}"
-                                        class="nav-title-link">LTRAD</a></h1>
-                        <h1><a th:if="${project.id == 51}" th:href="@{'/success'(projectId=${project.id})}"
-                                        class="nav-title-link">FIRE</a></h1>
-                        <h1><a th:if="${project.id == 101}" th:href="@{'/success'(projectId=${project.id})}"
-                                        class="nav-title-link">VOLCANO</a></h1>
+                        <h1><a th:href="@{'/success'(projectId=${project.id})}" class="nav-title-link"
+                                        th:text="${project.name}">Project</a></h1>
 
                 </div>
                 <div class="nav-right">
@@ -138,7 +125,7 @@
                                                 <tr>
                                                         <th scope="col">Name</th>
                                                         <th scope="col"
-                                                                th:text="${project.id == 101} ? 'MacAddress' : 'DevEUI'">
+                                                                th:text="${project.deviceIdLabel}">
                                                                 DevEUI</th>
                                                         <th scope="col">Type of device</th>
                                                         <th scope="col">Operator</th>

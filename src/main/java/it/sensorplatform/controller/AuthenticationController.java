@@ -68,7 +68,10 @@ public class AuthenticationController {
 	}
 
 	@GetMapping("/login")
-	public String login(@RequestParam(value = "projectId", required = false) Long projectId,
+	// projectId arriva dal menu della pagina di accesso, che puo' valere sia
+	// l'id numerico di un progetto sia la parola SUPERADMIN: va letto come testo,
+	// altrimenti dopo un login fallito la pagina va in errore invece di ricomparire.
+	public String login(@RequestParam(value = "projectId", required = false) String projectId,
 			@RequestParam(value = "error", required = false) String error,
 			Model model) {
 		model.addAttribute("projectId", projectId);

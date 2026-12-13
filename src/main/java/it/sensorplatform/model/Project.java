@@ -87,4 +87,51 @@ public class Project {
 		this.apiKeyHash = apiKeyHash;
 	}
 
+	/**
+	 * Identificativo grafico del progetto: decide quali fogli di stile e quali
+	 * etichette usano le pagine. Sostituisce le condizioni sull'id che erano
+	 * scritte a mano nei template, cosi' un progetto nuovo non richiede
+	 * modifiche al codice.
+	 *
+	 * Se non e' valorizzato viene ricavato dal nome del progetto, mantenendo il
+	 * comportamento dei progetti gia' esistenti (LTRAD -> ltrad, FIRE -> fire,
+	 * VOLCANO -> volcano).
+	 */
+	@Column(name = "theme", length = 32)
+	private String theme;
+
+	/** Forma minuscola, per i nomi tipo ltradGroups.css */
+	public String getTheme() {
+		if (theme != null && !theme.isBlank()) {
+			return theme;
+		}
+		return name != null ? name.toLowerCase() : "default";
+	}
+
+	/** Forma con l'iniziale maiuscola, per i nomi tipo manageGroupsLtrad.css */
+	public String getThemeCapitalized() {
+		String t = getTheme();
+		return t.isEmpty() ? t : Character.toUpperCase(t.charAt(0)) + t.substring(1);
+	}
+
+	public void setTheme(String theme) {
+		this.theme = theme;
+	}
+
+	/**
+	 * Come si chiama l'identificativo dei dispositivi di questo progetto nelle
+	 * tabelle: i progetti su rete LoRaWAN usano il DevEUI, quelli su rete
+	 * cellulare il MAC address. Prima era una condizione sull'id scritta nei
+	 * template.
+	 */
+	@Column(name = "device_id_label", length = 32)
+	private String deviceIdLabel;
+
+	public String getDeviceIdLabel() {
+		return (deviceIdLabel != null && !deviceIdLabel.isBlank()) ? deviceIdLabel : "DevEUI";
+	}
+
+	public void setDeviceIdLabel(String deviceIdLabel) {
+		this.deviceIdLabel = deviceIdLabel;
+	}
 }
