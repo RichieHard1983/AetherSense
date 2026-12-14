@@ -66,6 +66,10 @@ class Previsore:
             raise ValueError(f"Il modello si aspetta {nomi}, il servizio calcola {COLONNE}")
         meta = Path(file_modello).with_suffix(".json")
         self.info = json.loads(meta.read_text(encoding="utf-8")) if meta.exists() else {}
+        # le soglie stagionali si correggono nel file .json, senza toccare il codice
+        self.soglie = dict(SOGLIE_STAGIONALI)
+        for mese, valore in self.info.get("soglie_mensili", {}).items():
+            self.soglie[int(mese)] = float(valore)
         self.storie = {}          # dispositivo -> deque di (istante, co2, umidita')
         self.lock = threading.Lock()
 
@@ -121,7 +125,7 @@ class Previsore:
             return risposta
         x = self.grandezze(storia)
         p = float(self.modello.predict_proba(pd.DataFrame([x], columns=COLONNE))[0][1])
-        soglia = SOGLIE_STAGIONALI[x["mese"]]
+        soglia = self.soglie[x["mese"]]
         livello = "ROSSO" if p >= soglia else "GIALLO" if p >= SOGLIA_ATTENZIONE else "VERDE"
         risposta.update(pronto=True, probabilita=round(p, 4), soglia=soglia,
                         allarme=p >= soglia, livello=livello, grandezze=x)
