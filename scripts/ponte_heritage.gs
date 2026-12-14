@@ -7,8 +7,13 @@
  * invia a POST /api/packets con chiave del progetto, marca temporale e firma HMAC.
  *
  * INSTALLAZIONE (una volta sola)
- *  1. Nel foglio: Estensioni > Apps Script, incollare questo file.
+ *  1. In un foglio proprio (anche vuoto): Estensioni > Apps Script, incollare
+ *     questo file. Il foglio originale dei ricercatori non viene modificato:
+ *     lo script lo apre in sola lettura tramite il suo ID.
  *  2. Impostazioni progetto > Proprieta' script, aggiungere:
+ *       FOGLIO_ORIGINE_ID    ID del foglio "Arslantepe Site Sensors" (la parte
+ *                            dell'indirizzo fra /d/ e /edit); se manca, lo
+ *                            script legge il foglio in cui e' installato
  *       AETHERSENSE_URL      indirizzo completo, es. https://.../api/packets
  *       AETHERSENSE_API_KEY  chiave generata per il progetto 151
  *     (la chiave NON va scritta in questo file).
@@ -80,7 +85,7 @@ function esegui_(invia) {
     var url = props.getProperty('AETHERSENSE_URL');
     var key = props.getProperty('AETHERSENSE_API_KEY');
     if (invia && (!url || !key)) throw new Error('Mancano AETHERSENSE_URL o AETHERSENSE_API_KEY');
-    var tz = SpreadsheetApp.getActive().getSpreadsheetTimeZone();
+    var tz = foglio_().getSpreadsheetTimeZone();
 
     schedeDispositivi_().forEach(function (sh) {
       var ultima = Number(props.getProperty(chiaveRiga_(sh)) || 1);
@@ -191,8 +196,14 @@ function controlla_(mac, risposte) {
   return true;
 }
 
+/** Foglio da leggere: l'originale indicato da FOGLIO_ORIGINE_ID, altrimenti questo. */
+function foglio_() {
+  var id = PropertiesService.getScriptProperties().getProperty('FOGLIO_ORIGINE_ID');
+  return id ? SpreadsheetApp.openById(id) : SpreadsheetApp.getActive();
+}
+
 function schedeDispositivi_() {
-  return SpreadsheetApp.getActive().getSheets().filter(function (sh) {
+  return foglio_().getSheets().filter(function (sh) {
     return SCHEDA_DISPOSITIVO.test(sh.getName());
   });
 }

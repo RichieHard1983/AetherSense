@@ -1,0 +1,9 @@
+{
+  "versione": "chimico-gb-2026-11-17",
+  "algoritmo": "GradientBoostingClassifier (200 alberi, profondita' 5, learning rate 0.05)",
+  "addestrato_su": "dati vecchi fino al 24/04/2026 (file DATI DEFINITIVI ASRLANTEPE), finestre pre-evento",
+  "validato_su": "A0DD6C84DFCC, 24/04/2026 - 29/10/2026: precision 0.90, recall 0.81 per episodio a soglia 0.90",
+  "evento": "CO2 > 500 ppm e umidita' > 60%, previsto con 1-2 ore di anticipo",
+  "scikit_learn": "1.8.0",
+  "file": "modelli_allarme.pkl (dalla pipeline; il servizio usa solo modello_chimico)"
+}

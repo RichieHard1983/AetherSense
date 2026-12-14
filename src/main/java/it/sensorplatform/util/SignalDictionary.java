@@ -47,6 +47,10 @@ public class SignalDictionary {
                                         "area+line", "PM10 Particulate", "µg/m³", 0.0, 1000.0, false)),
                         Map.entry("typicalparticlesize_um", new ChartConfig(
                                         "gauge+line", "Typical Particle Size", "µm", 0.0, 10.0, false)),
+                        Map.entry("chemical_risk_probability", new ChartConfig(
+                                        "gauge+line", "Chemical Risk (1-2 h)", "%", 0.0, 100.0, false)),
+                        Map.entry("chemical_risk_alarm", new ChartConfig(
+                                        "boolean", "Chemical Risk Alarm", "", 0.0, 1.0, true)),
                         Map.entry("si_m_s", new ChartConfig(
                                         "gauge+line", "Seismic Intensity (SI)", "m/s", 0.0, 100.0, false)),
                         Map.entry("pga_m_s2", new ChartConfig(

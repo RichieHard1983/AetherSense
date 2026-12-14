@@ -108,12 +108,25 @@ public class PacketService {
         Map<String, Object> payload = packet.getPayload();
         ingestService.process(
                 device,
-                Instant.now(),
+                measurementTime(packet.getTimestamp()),
                 payload,
                 packet.getSpec(),
                 packet.getIndicator()
         );
         return Result.DATA;
+    }
+
+    /**
+     * Istante della misura: quello del pacchetto (obbligatorio dal giugno 2026), cosi'
+     * i dati storici e quelli arrivati in ritardo restano al loro posto nel tempo.
+     * Se manca o e' nel futuro (orologio del dispositivo sbagliato) si usa l'ora di ricezione.
+     */
+    static Instant measurementTime(Instant packetTime) {
+        Instant now = Instant.now();
+        if (packetTime == null || packetTime.isAfter(now.plusSeconds(300))) {
+            return now;
+        }
+        return packetTime;
     }
 
     private void notifyOperators(Device device, PacketDTO packet) {

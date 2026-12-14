@@ -84,10 +84,27 @@ public class IngestService {
 
     private final AlertService alertService;
 
+    private final PredictionClient predictionClient;
+
+    /** Segnali derivati dal servizio di previsione (progetti abilitati, es. HERITAGE). */
+    static final String KEY_CHEMICAL_RISK = "chemical_risk_probability";
+    static final String KEY_CHEMICAL_ALARM = "chemical_risk_alarm";
+    /** Oltre questa eta' la misura e' storica: si salva la probabilita' ma non si allerta. */
+    private static final java.time.Duration MAX_ALARM_AGE = java.time.Duration.ofHours(3);
+
+    @org.springframework.beans.factory.annotation.Autowired
     public IngestService(SampleRepository sampleRepository,
-            AlertService alertService) {
+            AlertService alertService,
+            PredictionClient predictionClient) {
         this.sampleRepository = sampleRepository;
         this.alertService = alertService;
+        this.predictionClient = predictionClient;
+    }
+
+    /** Usato dai test: nessun servizio di previsione. */
+    public IngestService(SampleRepository sampleRepository,
+            AlertService alertService) {
+        this(sampleRepository, alertService, null);
     }
 
     /**
@@ -189,6 +206,23 @@ public class IngestService {
             System.out.println("IngestService - duplicato ignorato: "
                     + effectiveDevEui + " " + ts);
             return;
+        }
+
+        // segnale derivato: probabilita' di rischio chimico entro 1-2 ore
+        if (predictionClient != null && device != null) {
+            final Instant sampleTs = ts;
+            predictionClient.predict(device, deviceId, ts, safeMetrics).ifPresent(p -> {
+                measurements.add(new MeasurementSample(KEY_CHEMICAL_RISK,
+                        "Chemical Risk (1-2 h)", "Chemical Risk (1-2 h)",
+                        "Prediction service " + p.modelVersion(), "%", 0.0, 100.0,
+                        Math.round(p.probability() * 1000.0) / 10.0));
+                // l'allarme solo per misure recenti: il caricamento dello storico non deve
+                // inviare notifiche per episodi gia' passati
+                if (sampleTs.isAfter(Instant.now().minus(MAX_ALARM_AGE))) {
+                    indicators.add(new IndicatorSample(KEY_CHEMICAL_ALARM,
+                            "Chemical Risk Alarm", p.alarm() ? 1 : 0));
+                }
+            });
         }
 
         // salva su database
