@@ -6,24 +6,18 @@
 	<meta name="_csrf" th:content="${_csrf.token}" />
 	<meta name="_csrf_header" th:content="${_csrf.headerName}" />
 	
-	<!-- CSS per LTRAD -->
-	<link rel="stylesheet" th:if="${project.id == 1}" th:href="@{/css/manageGroupsLtrad.css}"/> 
-
-	<!-- CSS per progetto FIRE -->
-	<link rel="stylesheet" th:if="${project.id == 51}" th:href="@{/css/manageGroupsFire.css}" />
+	<link rel="stylesheet" th:href="@{'/css/manageGroups' + ${project.themeCapitalized} + '.css'}" />
 
 
-	<!-- CSS per progetto VOLCANO -->
-	<link rel="stylesheet" th:if="${project.id == 101}" th:href="@{/css/manageGroupsVolcano.css}" />
+
 
 </head>
 
 <body>
 	<header id="navbar" class="navbar">
 		<div class="nav-left">
-		    <h1><a th:if="${project.id == 1}" th:href="@{'/success'(projectId=${project.id})}" class="nav-title-link">LTRAD</a></h1>
-			<h1><a th:if="${project.id == 51}" th:href="@{'/success'(projectId=${project.id})}" class="nav-title-link">FIRE</a></h1>
-			<h1><a th:if="${project.id == 101}" th:href="@{'/success'(projectId=${project.id})}" class="nav-title-link">VOLCANO</a></h1>
+		    <h1><a th:href="@{'/success'(projectId=${project.id})}" class="nav-title-link"
+		            th:text="${project.name}">Project</a></h1>
 
 		</div>
                                 <div class="nav-right">

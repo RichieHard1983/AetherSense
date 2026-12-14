@@ -406,6 +406,7 @@ public class DeviceController {
                 // model.addAttribute("user", new User());
                 model.addAttribute("credentials", new Credentials());
                 model.addAttribute("projectId", projectId);
+                model.addAttribute("project", projectService.getProjectById(projectId));
 
                 return "admin/formRegisterOperator";
 
@@ -429,6 +430,7 @@ public class DeviceController {
                 model.addAttribute("user", userCredentials);
                 model.addAttribute("projectId", projectId);
                 Project project = projectService.getProjectById(projectId);
+                model.addAttribute("project", project);
                 Admin admin = adminService.getAdmin(userCredentials.getAdmin().getId());
                 String email = credentials.getEmail();
                 String username = credentials.getUsername();

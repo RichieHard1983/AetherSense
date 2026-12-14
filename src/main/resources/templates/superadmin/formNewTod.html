@@ -6,26 +6,17 @@
 	<title th:text="'Add Type of Device - ' + ${project.name}">Add Type of Device</title>
 	<link href="https://fonts.googleapis.com/css2?family=Roboto&display=swap" rel="stylesheet">
 
-	<!-- CSS per LTRAD -->
-	<link rel="stylesheet" th:if="${project.id == 1}" th:href="@{/css/formNewDeviceLtrad.css}" />
+	<link rel="stylesheet" th:href="@{'/css/formNewDevice' + ${project.themeCapitalized} + '.css'}" />
 
-	<!-- CSS per progetto FIRE -->
-	<link rel="stylesheet" th:if="${project.id == 51}" th:href="@{/css/formNewDeviceFire.css}" />
 
-	<!-- CSS per progetto VOLCANO -->
-	<link rel="stylesheet" th:if="${project.id == 101}" th:href="@{/css/formNewDeviceVolcano.css}" />
 </head>
 
 <body>
 
 	<header id="navbar" class="navbar">
 		<div class="nav-left">
-			<h1><a th:if="${project.id == 1}" th:href="@{'/superadmin/manageProjectDevices/' + ${project.id}}"
-					class="nav-title-link">LTRAD</a></h1>
-			<h1><a th:if="${project.id == 51}" th:href="@{'/superadmin/manageProjectDevices/' + ${project.id}}"
-					class="nav-title-link">FIRE</a></h1>
-			<h1><a th:if="${project.id == 101}" th:href="@{'/superadmin/manageProjectDevices/' + ${project.id}}"
-					class="nav-title-link"> VOLCANO</a></h1>
+			<h1><a th:href="@{'/superadmin/manageProjectDevices/' + ${project.id}}" class="nav-title-link"
+			        th:text="${project.name}">Project</a></h1>
 		</div>
                 <div class="nav-right">
                         <div sec:authorize="isAuthenticated()" class="auth-user dropdown">

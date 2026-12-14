@@ -7,9 +7,7 @@
 	<link href="https://fonts.googleapis.com/css2?family=Roboto&display=swap" rel="stylesheet" />
 
 	<!-- (Opzionale) temi per progetto se li usi per ID -->
-	<link rel="stylesheet" th:if="${projectId == 1}" th:href="@{/css/formRegisterOperatorLtrad.css}" />
-	<link rel="stylesheet" th:if="${projectId == 51}" th:href="@{/css/formRegisterOperatorFire.css}" />
-	<link rel="stylesheet" th:if="${projectId == 101}" th:href="@{/css/formRegisterOperatorVolcano.css}" />
+	<link rel="stylesheet" th:href="@{'/css/formRegisterOperator' + ${project.themeCapitalized} + '.css'}" />
 
 	<!-- Stile specifico di pagina -->
 	<link rel="stylesheet" th:href="@{/css/registerOperator.css}" />
@@ -18,12 +16,7 @@
 <body>
 	<header id="navbar" class="navbar">
 		<div class="nav-left">
-			<h1><a th:if="${projectId == 1}" th:href="@{'/admin/group/'+${projectId}}" class="nav-title-link">LTRAD</a>
-			</h1>
-			<h1><a th:if="${projectId == 51}" th:href="@{'/admin/group/'+${projectId}}" class="nav-title-link">FIRE</a>
-			</h1>
-			<h1><a th:if="${projectId == 101}" th:href="@{'/admin/group/'+${projectId}}"
-					class="nav-title-link">VOLCANO</a></h1>
+			<h1><a th:href="@{'/admin/group/'+${projectId}}" class="nav-title-link" th:text="${project.name}">Project</a></h1>
 
 		</div>
                 <div class="nav-right">

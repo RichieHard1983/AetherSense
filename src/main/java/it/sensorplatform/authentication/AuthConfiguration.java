@@ -138,7 +138,7 @@ public class AuthConfiguration {
 						.deleteCookies("JSESSIONID")
 						.permitAll())
 				.exceptionHandling(exception -> exception
-						.accessDeniedPage("/home"));
+						.accessDeniedPage("/"));
 
 		return http.build();
 	}

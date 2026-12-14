@@ -6,15 +6,8 @@
         <link href="https://fonts.googleapis.com/css2?family=Roboto&display=swap" rel="stylesheet">
         <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.3/dist/leaflet.css" />
 
-        <!-- CSS per LTRAD -->
-        <link rel="stylesheet" th:if="${project.id == 1}" th:href="@{/css/ltradOperator.css}" />
-        <link rel="stylesheet" th:if="${project.id == 1}" th:href="@{/css/ltradGroups.css}" />
-        <!-- CSS per FIRE -->
-        <link rel="stylesheet" th:if="${project.id == 51}" th:href="@{/css/fireOperator.css}" />
-        <link rel="stylesheet" th:if="${project.id == 51}" th:href="@{/css/fireGroups.css}" />
-        <!-- CSS per VOLCANO -->
-        <link rel="stylesheet" th:if="${project.id == 101}" th:href="@{/css/volcanoOperator.css}" />
-        <link rel="stylesheet" th:if="${project.id == 101}" th:href="@{/css/volcanoGroups.css}" />
+        <link rel="stylesheet" th:href="@{'/css/' + ${project.theme} + 'Operator.css'}" />
+        <link rel="stylesheet" th:href="@{'/css/' + ${project.theme} + 'Groups.css'}" />
 
         <meta th:if="${_csrf != null}" name="_csrf" th:content="${_csrf.token}" />
         <meta th:if="${_csrf != null}" name="_csrf_header" th:content="${_csrf.headerName}" />

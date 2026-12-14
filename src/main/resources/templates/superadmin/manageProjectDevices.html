@@ -6,18 +6,11 @@
 	<link href="https://fonts.googleapis.com/css2?family=Roboto&display=swap" rel="stylesheet">
 	<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.3/dist/leaflet.css" />
 
-	<!-- CSS per LTRAD -->
-	<link rel="stylesheet" th:if="${project.id == 1}" th:href="@{/css/manageProjectDevicesLtrad.css}"/> 
-	<link rel="stylesheet" th:if="${project.id == 1}" th:href="@{/css/ltradGroups.css}"/>
+	<link rel="stylesheet" th:href="@{'/css/manageProjectDevices' + ${project.themeCapitalized} + '.css'}" />
+	<link rel="stylesheet" th:href="@{'/css/' + ${project.theme} + 'Groups.css'}" />
 
-	<!-- CSS per progetto FIRE -->
-	<link rel="stylesheet" th:if="${project.id == 51}" th:href="@{/css/manageProjectDevicesFire.css}" />
-	<link rel="stylesheet" th:if="${project.id == 51}" th:href="@{/css/fireGroups.css}"/>
 
 	
-        <!-- CSS per progetto VOLCANO -->
-        <link rel="stylesheet" th:if="${project.id == 101}" th:href="@{/css/manageProjectDevicesVolcano.css}" />
-        <link rel="stylesheet" th:if="${project.id == 101}" th:href="@{/css/volcanoGroups.css}"/>
 
 		<script src="https://unpkg.com/leaflet@1.9.3/dist/leaflet.js"></script>
 </head>
@@ -26,9 +19,8 @@
 
 	<header id="navbar" class="navbar">
 				<div class="nav-left">
-				    <h1><a th:if="${project.id == 1}" th:href="@{'/superadmin/manageProjectDevices/' + ${project.id}}" class="nav-title-link">LTRAD</a></h1>
-					<h1><a th:if="${project.id == 51}" th:href="@{'/superadmin/manageProjectDevices/' + ${project.id}}" class="nav-title-link">FIRE</a></h1>
-					<h1><a th:if="${project.id == 101}" th:href="@{'/superadmin/manageProjectDevices/' + ${project.id}}" class="nav-title-link"> VOLCANO</a></h1>
+				    <h1><a th:href="@{'/superadmin/manageProjectDevices/' + ${project.id}}" class="nav-title-link"
+				            th:text="${project.name}">Project</a></h1>
 				</div>
                                 <div class="nav-right">
                                         <div sec:authorize="isAuthenticated()" class="auth-user dropdown">
@@ -124,7 +116,7 @@
 <div id="assignGsheetOverlay" class="modal-overlay"></div>
 
 <div id="assignEmailModal" class="modal-container"
-        th:classappend="${project.id == 1} ? ' ltrad' : (${project.id == 51} ? ' fire' : (${project.id == 101} ? ' volcano' : ''))">
+        th:classappend="' ' + ${project.theme}">
         <div class="modal-header">
                 <h2>Assign owner email</h2>
                 <button type="button" class="modal-close" id="closeAssignEmailModal" aria-label="Close">&times;</button>
@@ -181,7 +173,7 @@
 </div>
 
 <div id="assignGsheetModal" class="modal-container"
-        th:classappend="${project.id == 1} ? ' ltrad' : (${project.id == 51} ? ' fire' : (${project.id == 101} ? ' volcano' : ''))">
+        th:classappend="' ' + ${project.theme}">
         <div class="modal-header">
                 <h2>Assign GSheet link</h2>
                 <button type="button" class="modal-close" id="closeAssignGsheetModal" aria-label="Close">&times;</button>

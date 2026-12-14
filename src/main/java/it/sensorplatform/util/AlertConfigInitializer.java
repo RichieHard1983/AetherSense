@@ -19,7 +19,7 @@ public class AlertConfigInitializer implements ApplicationRunner {
         initNumeric(101L, "temperature_celsius", 45.0, 60.0, 0.0, -10.0);
         initNumeric(101L, "temperature", 45.0, 60.0, 0.0, -10.0);
         initNumeric(101L, "humidity_percent", 80.0, 90.0, 20.0, 10.0);
-        initNumeric(101L, "co2Concentration_ppm", 1000.0, 2000.0, null, null);
+        initNumeric(101L, "co2concentration_ppm", 1000.0, 2000.0, null, null);
         initNumeric(101L, "pressure_hpa", null, null, 950.0, 900.0);
         initNumeric(101L, "pm1_0_ugm3", 15.0, 30.0, null, null);
         initNumeric(101L, "pm2_5_ugm3", 25.0, 50.0, null, null);
@@ -34,7 +34,7 @@ public class AlertConfigInitializer implements ApplicationRunner {
         initNumeric(1L, "temperature_celsius", 35.0, 50.0, 0.0, -5.0);
         initNumeric(1L, "temperature", 35.0, 50.0, 0.0, -5.0);
         initNumeric(1L, "humidity_percent", 80.0, 90.0, 20.0, 10.0);
-        initNumeric(1L, "co2Concentration_ppm", 1000.0, 2000.0, null, null);
+        initNumeric(1L, "co2concentration_ppm", 1000.0, 2000.0, null, null);
         initNumeric(1L, "pm2_5_ugm3", 25.0, 50.0, null, null);
         initNumeric(1L, "pm10_0_ugm3", 50.0, 100.0, null, null);
 
@@ -42,7 +42,7 @@ public class AlertConfigInitializer implements ApplicationRunner {
         initNumeric(51L, "temperature_celsius", 60.0, 80.0, null, null);
         initNumeric(51L, "temperature", 60.0, 80.0, null, null);
         initNumeric(51L, "humidity_percent", 80.0, 90.0, 20.0, 10.0);
-        initNumeric(51L, "co2Concentration_ppm", 1000.0, 2000.0, null, null);
+        initNumeric(51L, "co2concentration_ppm", 1000.0, 2000.0, null, null);
         initNumeric(51L, "pm2_5_ugm3", 25.0, 50.0, null, null);
         initNumeric(51L, "pm10_0_ugm3", 50.0, 100.0, null, null);
     }
