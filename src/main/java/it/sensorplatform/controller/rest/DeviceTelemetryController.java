@@ -225,6 +225,7 @@ public class DeviceTelemetryController {
         String role = credentials.getRole();
         return LTRAD_ADMIN_ROLE.equals(role)
                 || FIRE_ADMIN_ROLE.equals(role)
-                || VOLCANO_ADMIN_ROLE.equals(role);
+                || VOLCANO_ADMIN_ROLE.equals(role)
+                || Credentials.ADMIN_ROLE.equals(role); // progetti aggiunti dopo, es. HERITAGE
     }
 }

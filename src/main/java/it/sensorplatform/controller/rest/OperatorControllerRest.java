@@ -47,7 +47,7 @@ public class OperatorControllerRest {
         if ("LTRAD".equals(p.getName()))       adminRole = Credentials.LTRAD_ADMIN_ROLE;
         else if ("FIRE".equals(p.getName()))   adminRole = Credentials.FIRE_ADMIN_ROLE;
         else if ("VOLCANO".equals(p.getName()))adminRole = Credentials.VOLCANO_ADMIN_ROLE;
-        else throw new IllegalArgumentException("Unknown project: " + p.getName());
+        else                                   adminRole = Credentials.ADMIN_ROLE; // es. HERITAGE
 
         Credentials adminCredentials = credentialsService.findByRoleAndProjectId(adminRole, projectId)
                 .stream()

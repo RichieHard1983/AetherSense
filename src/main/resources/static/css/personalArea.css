@@ -49,6 +49,13 @@ body.theme-volcano {
     --primary-border: #ffbf80;
 }
 
+body.theme-heritage {
+    --primary-color: #a9714b;
+    --primary-rgb: 169, 113, 75;
+    --primary-contrast: #ffffff;
+    --primary-border: #d9b08c;
+}
+
 body.theme-superadmin {
     --primary-color: #7c3aed;
     --primary-rgb: 124, 58, 237;

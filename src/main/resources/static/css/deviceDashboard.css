@@ -40,6 +40,17 @@
         --muted-color: #ffe0c2;
 }
 
+/* Parco archeologico (HERITAGE): terracotta */
+.dashboard-body.theme-heritage {
+        --accent-color: #a9714b;
+        --accent-contrast: #ffffff;
+        --accent-soft: rgba(169, 113, 75, 0.25);
+        --accent-border: rgb(217, 176, 140);
+        --page-background: #0b1a2f;
+        --panel-background: rgba(27, 38, 59, 0.92);
+        --muted-color: #f1dcc8;
+}
+
 .dashboard-body.theme-default {
         --accent-color: #007bff;
         --accent-contrast: #ffffff;

@@ -648,7 +648,8 @@ public class DeviceController {
                         case "LTRAD" -> LTRAD_ADMIN_ROLE.equals(role);
                         case "FIRE" -> FIRE_ADMIN_ROLE.equals(role);
                         case "VOLCANO" -> VOLCANO_ADMIN_ROLE.equals(role);
-                        default -> false;
+                        // Progetti aggiunti dopo i primi tre (es. HERITAGE) usano il ruolo generico ADMIN.
+                        default -> Credentials.ADMIN_ROLE.equals(role);
                 };
         }
 
