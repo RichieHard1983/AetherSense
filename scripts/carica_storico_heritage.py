@@ -13,7 +13,7 @@ Uso (Git Bash):
     python carica_storico_heritage.py "Arslantepe Site Sensors.xlsx"                # tutto
 
 Opzioni: --url (default http://localhost:8090/api/packets), --fuso (fuso orario
-delle date del foglio, default Europe/Istanbul), --dispositivo MAC, --limite N.
+delle date del foglio, default Etc/GMT-1 = UTC+1 fisso), --dispositivo MAC, --limite N.
 Riprende da dove si era fermato grazie al file avanzamento_storico.json.
 """
 import argparse
@@ -118,7 +118,8 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("excel")
     ap.add_argument("--url", default="http://localhost:8090/api/packets")
-    ap.add_argument("--fuso", default="Europe/Istanbul")
+    # il foglio e' scritto in ora "Rome: UTC+1" fissa (script PopolaFogli): Etc/GMT-1 = UTC+1
+    ap.add_argument("--fuso", default="Etc/GMT-1")
     ap.add_argument("--dispositivo")
     ap.add_argument("--limite", type=int)
     a = ap.parse_args()
@@ -135,7 +136,7 @@ def main():
 
     wb = openpyxl.load_workbook(a.excel, read_only=True)
     for ws in wb.worksheets:
-        mac = ws.title.strip()
+        mac = re.sub(r"[^0-9A-Fa-f]", "", ws.title).upper()   # anche "A0:DD:6C:84:DF:CC"
         if not SCHEDA_DISPOSITIVO.match(mac) or (a.dispositivo and mac.upper() != a.dispositivo.upper()):
             continue
         righe = ws.iter_rows(values_only=True)

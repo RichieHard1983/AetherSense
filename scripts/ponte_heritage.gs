@@ -48,7 +48,12 @@ var COLONNE = [
   { re: /press/i,                    chiave: 'pressure_hpa' }
 ];
 
-var SCHEDA_DISPOSITIVO = /^[0-9A-F]{12}$/i;
+var SCHEDA_DISPOSITIVO = /^[0-9A-F]{12}$/i;   // dopo aver tolto ':' e '-' (es. A0:DD:6C:84:DF:CC)
+
+/** MAC della scheda senza separatori: 'A0:DD:6C:84:DF:CC' -> 'A0DD6C84DFCC'. */
+function mac_(sh) {
+  return sh.getName().replace(/[^0-9A-F]/gi, '').toUpperCase();
+}
 
 // ---------------------------------------------------------------- comandi
 
@@ -56,7 +61,7 @@ function inizializza() {
   var props = PropertiesService.getScriptProperties();
   schedeDispositivi_().forEach(function (sh) {
     props.setProperty(chiaveRiga_(sh), String(sh.getLastRow()));
-    Logger.log(sh.getName() + ': si parte dopo la riga ' + sh.getLastRow());
+    Logger.log(mac_(sh) + ': si parte dopo la riga ' + sh.getLastRow());
   });
 }
 
@@ -94,10 +99,10 @@ function esegui_(invia) {
 
       var intest = sh.getRange(1, 1, 1, sh.getLastColumn()).getValues()[0];
       var righe = sh.getRange(ultima + 1, 1, fine - ultima, intest.length).getValues();
-      var pacchetti = righe.map(function (r) { return pacchetto_(sh.getName(), intest, r, tz); });
+      var pacchetti = righe.map(function (r) { return pacchetto_(mac_(sh), intest, r, tz); });
 
       if (!invia) {
-        Logger.log(sh.getName() + ': ' + pacchetti.length + ' righe, esempio:\n' +
+        Logger.log(mac_(sh) + ': ' + pacchetti.length + ' righe, esempio:\n' +
                    JSON.stringify(pacchetti.filter(Boolean)[0], null, 2));
         return;
       }
@@ -108,12 +113,12 @@ function esegui_(invia) {
         var blocco = pacchetti.slice(i, i + CONFIG.pacchettiInParallelo);
         var richieste = blocco.filter(Boolean).map(function (p) { return richiesta_(url, key, p); });
         var risposte = richieste.length ? UrlFetchApp.fetchAll(richieste) : [];
-        var esito = controlla_(sh.getName(), risposte);
+        var esito = controlla_(mac_(sh), risposte);
         if (!esito) break;
         inviate += blocco.length;
       }
       props.setProperty(chiaveRiga_(sh), String(ultima + inviate));
-      Logger.log(sh.getName() + ': inviate ' + inviate + ' righe (fino alla ' + (ultima + inviate) + ')');
+      Logger.log(mac_(sh) + ': inviate ' + inviate + ' righe (fino alla ' + (ultima + inviate) + ')');
     });
   } finally {
     lock.releaseLock();
@@ -132,7 +137,7 @@ function pacchetto_(mac, intest, riga, tz) {
     if (/^local time$/i.test(nome))        { ora = v;  continue; }
     for (var k = 0; k < COLONNE.length; k++) {
       if (COLONNE[k].re.test(nome)) {
-        var num = numero_(v);
+        var num = numero_(v, tz);
         if (num !== null) payload[COLONNE[k].chiave] = num;
         break;
       }
@@ -151,19 +156,30 @@ function pacchetto_(mac, intest, riga, tz) {
   };
 }
 
-/** Data e ora del foglio -> istante UTC. Le date del foglio sono nel fuso del foglio. */
+/**
+ * Data e ora del foglio -> istante UTC.
+ * Lo script che compila il foglio (PopolaFogli) scrive l'ora "Rome: UTC+1" fissa, senza ora
+ * legale: si legge quindi l'ora come appare nel foglio e la si interpreta in UTC+1.
+ */
+var FUSO_DATI = 'GMT+01:00';
+
 function istante_(data, ora, tz) {
   if (!(data instanceof Date)) return null;
-  if (ora === null) return data;
-  var testoOra = ora instanceof Date ? Utilities.formatDate(ora, tz, 'HH:mm:ss') : String(ora).trim();
   var giorno = Utilities.formatDate(data, tz, 'yyyy-MM-dd');
-  return Utilities.parseDate(giorno + ' ' + testoOra, tz, 'yyyy-MM-dd HH:mm:ss');
+  var testoOra = ora === null ? Utilities.formatDate(data, tz, 'HH:mm:ss')
+               : ora instanceof Date ? Utilities.formatDate(ora, tz, 'HH:mm:ss')
+               : String(ora).trim();
+  return Utilities.parseDate(giorno + ' ' + testoOra, FUSO_DATI, 'yyyy-MM-dd HH:mm:ss');
 }
 
-/** Valore di una cella -> numero. Gestisce "5,20" e celle lette come orario (5:20 -> 5.20). */
-function numero_(v) {
+/**
+ * Valore di una cella -> numero. Gestisce "5,20" e le celle che Fogli ha letto come orario
+ * (5.20 diventato 5:20). L'orario va letto nel fuso del foglio: con getHours() le date del
+ * 1899 usate da Fogli per gli orari risentono dell'ora solare storica e 5:20 diventa 6:16.
+ */
+function numero_(v, tz) {
   if (typeof v === 'number') return isFinite(v) ? v : null;
-  if (v instanceof Date) return v.getHours() + v.getMinutes() / 100;
+  if (v instanceof Date) return parseFloat(Utilities.formatDate(v, tz, 'H.mm'));
   var n = parseFloat(String(v).replace(',', '.'));
   return isFinite(n) ? n : null;
 }
@@ -204,10 +220,10 @@ function foglio_() {
 
 function schedeDispositivi_() {
   return foglio_().getSheets().filter(function (sh) {
-    return SCHEDA_DISPOSITIVO.test(sh.getName());
+    return SCHEDA_DISPOSITIVO.test(mac_(sh));
   });
 }
 
 function chiaveRiga_(sh) {
-  return 'riga_' + sh.getName();
+  return 'riga_' + mac_(sh);
 }

@@ -25,10 +25,9 @@ import json
 import math
 import threading
 from collections import deque
-from datetime import datetime, timedelta
+from datetime import datetime, timedelta, timezone
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
-from zoneinfo import ZoneInfo
 
 import joblib
 import pandas as pd
@@ -40,7 +39,9 @@ COLONNE = ["co2", "humidity", "co2_trend", "co2_ma15", "co2_ma30",
            "humidity_trend", "humidity_ma15", "ora", "mese"]
 CAMPIONI_STORIA = 31                 # shift(30) richiede 31 misure
 RANGE_VALIDI = {"co2": (300, 5000), "humidity": (0, 100)}
-FUSO_SITO = ZoneInfo("Europe/Istanbul")   # ora e mese sono quelli locali del sito
+# Ora e mese come nei dati di addestramento: il foglio e' scritto in ora "Rome: UTC+1"
+# fissa, senza ora legale (script PopolaFogli che compila il foglio di Arslantepe).
+FUSO_SITO = timezone(timedelta(hours=1))
 BUCO_MASSIMO = timedelta(minutes=30)      # oltre: la storia non e' piu' contigua
 
 # Chiavi del dizionario dei segnali della piattaforma
