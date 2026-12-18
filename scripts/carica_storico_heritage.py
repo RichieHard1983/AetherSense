@@ -30,7 +30,6 @@ from zoneinfo import ZoneInfo
 import openpyxl
 import requests
 
-PROJECT_ID = 151
 TYPE_OF_DEVICE = "ArslantepeNode"
 LATITUDE, LONGITUDE = 38.3817, 38.3611
 SCHEDA_DISPOSITIVO = re.compile(r"^[0-9A-F]{12}$", re.I)
@@ -73,7 +72,7 @@ def istante(data, ora, fuso):
     return data.replace(tzinfo=fuso).astimezone(ZoneInfo("UTC"))
 
 
-def pacchetto(mac, intest, riga, fuso):
+def pacchetto(mac, intest, riga, fuso, progetto):
     data = ora = None
     payload = {}
     for nome, v in zip(intest, riga):
@@ -99,7 +98,7 @@ def pacchetto(mac, intest, riga, fuso):
     return {
         "macAddress": mac,
         "typeOfDevice": TYPE_OF_DEVICE,
-        "projectId": PROJECT_ID,
+        "projectId": progetto,
         "latitude": LATITUDE,
         "longitude": LONGITUDE,
         "timestamp": ts.strftime("%Y-%m-%dT%H:%M:%SZ"),
@@ -132,6 +131,7 @@ def main():
     ap.add_argument("--fuso", default="Etc/GMT-1")
     ap.add_argument("--dispositivo")
     ap.add_argument("--limite", type=int)
+    ap.add_argument("--progetto", type=int, default=101, help="101 = VOLCANO, dove stanno i dispositivi di Arslantepe")
     # sul server Nginx limita la frequenza: una pausa fra un invio e l'altro (secondi)
     ap.add_argument("--pausa", type=float, default=0.0)
     a = ap.parse_args()
@@ -160,7 +160,7 @@ def main():
                 continue
             if a.limite and inviate >= a.limite:
                 break
-            p = pacchetto(mac, intest, riga, fuso)
+            p = pacchetto(mac, intest, riga, fuso, a.progetto)
             if p is None:
                 scartate += 1
             else:

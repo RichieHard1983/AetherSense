@@ -1,5 +1,5 @@
 /**
- * Ponte foglio di calcolo -> AetherSense (progetto HERITAGE, Arslantepe).
+ * Ponte foglio di calcolo -> AetherSense (dispositivi di Arslantepe nel progetto VOLCANO).
  *
  * I dispositivi di Arslantepe scrivono le misure nel foglio "Arslantepe Site
  * Sensors", una scheda per dispositivo (il nome della scheda e' il MAC address).
@@ -15,7 +15,8 @@
  *                            dell'indirizzo fra /d/ e /edit); se manca, lo
  *                            script legge il foglio in cui e' installato
  *       AETHERSENSE_URL      https://sensors.joinyourteam.it/api/packets
- *       AETHERSENSE_API_KEY  chiave generata per il progetto 151
+ *       AETHERSENSE_API_KEY  chiave del progetto VOLCANO
+ *       PROJECT_ID           facoltativa, default 101 (VOLCANO)
  *     (la chiave NON va scritta in questo file).
  *  3. Eseguire una volta `inizializza` : segna come gia' inviate le righe
  *     esistenti (lo storico si carica a parte con carica_storico_heritage.py).
@@ -25,7 +26,8 @@
  */
 
 var CONFIG = {
-  projectId: 151,
+  // Arslantepe sta nel progetto VOLCANO (id 101). Sostituibile con la proprieta' PROJECT_ID.
+  projectId: Number(PropertiesService.getScriptProperties().getProperty('PROJECT_ID') || 101),
   typeOfDevice: 'ArslantepeNode',
   // Coordinate del sito, usate dalla piattaforma per attivare il dispositivo.
   latitude: 38.3817,

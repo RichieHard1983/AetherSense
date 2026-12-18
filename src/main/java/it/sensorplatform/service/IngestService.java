@@ -237,7 +237,9 @@ public class IngestService {
         }
         sampleRepository.save(sampleEntity);
 
-        if (device != null) {
+        // niente notifiche per misure storiche o arrivate in ritardo: il caricamento dello
+        // storico non deve allertare il gruppo Telegram per episodi gia' trascorsi
+        if (device != null && ts.isAfter(Instant.now().minus(MAX_ALARM_AGE))) {
             alertService.evaluate(device, measurements, indicators);
         }
 

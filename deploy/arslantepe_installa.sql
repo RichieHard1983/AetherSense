@@ -1,37 +1,38 @@
 -- =====================================================================================
--- Installazione del progetto HERITAGE (parco archeologico di Arslantepe) sul server.
+-- Dispositivi di Arslantepe nel progetto VOLCANO (decisione dell'azienda: Arslantepe fa
+-- parte della sensoristica multiparametrica di VOLCANO, nessun progetto nuovo).
 --
--- Da eseguire UNA VOLTA, DOPO aver installato e avviato la nuova versione della
--- piattaforma (Hibernate deve aver gia' aggiunto le colonne theme, device_id_label e
--- hmac_required alla tabella project). Prima: copia di sicurezza della base dati.
+-- Da eseguire UNA VOLTA, DOPO aver installato e avviato la nuova versione della piattaforma
+-- (Hibernate deve aver aggiunto le colonne theme, device_id_label e hmac_required a project).
+-- Prima creare dall'interfaccia l'utente "Arslantepe Master User" in VOLCANO e annotarne
+-- l'email: i dispositivi gli vengono assegnati come proprietario. Poi:
 --
---   sudo -u postgres pg_dump DataStreamDB > ~/backup_prima_heritage.sql
---   sudo -u postgres psql DataStreamDB -v email_proprietario='<email dell'amministratore di HERITAGE>' \
---        -f deploy/heritage_installa.sql
+--   sudo -u postgres pg_dump DataStreamDB > ~/backup_prima_arslantepe.sql
+--   sudo -u postgres psql DataStreamDB -v email_proprietario='<email dell utente>' \
+--        -f deploy/arslantepe_installa.sql
 --
--- Gli identificativi sono presi dalle sequence (nextval), come fa Hibernate, cosi' non
--- si scontrano con quelli gia' usati. Lo script si ferma senza fare nulla se HERITAGE
--- esiste gia'. Non crea utenti ne' chiavi: la chiave si genera con
--- POST /api/admin/api-keys/{id}/generate da superamministratore.
+-- Gli identificativi vengono dalle sequence (nextval), come fa Hibernate. Lo script si ferma
+-- senza modificare nulla se il tipo ArslantepeNode esiste gia'.
+-- La chiave API di VOLCANO NON va rigenerata se la usano gia' altri dispositivi: rigenerarla
+-- invalida quella vecchia.
 -- =====================================================================================
 \set ON_ERROR_STOP on
 BEGIN;
 
 DO $$
 BEGIN
-  IF EXISTS (SELECT 1 FROM project WHERE name = 'HERITAGE') THEN
-    RAISE EXCEPTION 'HERITAGE esiste gia'': nessuna modifica';
+  IF EXISTS (SELECT 1 FROM type_of_device WHERE name = 'ArslantepeNode') THEN
+    RAISE EXCEPTION 'ArslantepeNode esiste gia'': nessuna modifica';
+  END IF;
+  IF NOT EXISTS (SELECT 1 FROM project WHERE name = 'VOLCANO') THEN
+    RAISE EXCEPTION 'progetto VOLCANO non trovato';
   END IF;
 END $$;
-
--- Progetto: tema terracotta, identificativo dei dispositivi = MAC, firma HMAC obbligatoria
-INSERT INTO project(id, name, theme, device_id_label, hmac_required)
-VALUES (nextval('project_seq'), 'HERITAGE', 'heritage', 'MacAddress', true);
 
 -- VOLCANO mostra i MAC: con le pagine guidate dai dati serve l'etichetta esplicita
 UPDATE project SET device_id_label = 'MacAddress' WHERE name = 'VOLCANO';
 
--- Tipo di dispositivo e grandezze del foglio di Arslantepe (payload_key = chiave del ponte)
+-- Tipo di dispositivo con le grandezze del foglio (payload_key = chiave inviata dal ponte)
 INSERT INTO type_of_device(id, name) VALUES (nextval('type_of_device_seq'), 'ArslantepeNode');
 
 CREATE TEMP TABLE nuove_spec(measurement text, unit text, component text, payload_key text,
@@ -57,10 +58,10 @@ SELECT i.id, (SELECT id FROM type_of_device WHERE name = 'ArslantepeNode') FROM 
 
 INSERT INTO project_tods(project_id, tods_id)
 SELECT p.id, t.id FROM project p, type_of_device t
-WHERE p.name = 'HERITAGE' AND t.name = 'ArslantepeNode';
+WHERE p.name = 'VOLCANO' AND t.name = 'ArslantepeNode';
 
--- I due dispositivi che trasmettono (MAC senza separatori, come li normalizza la piattaforma).
--- Attivi con proprietario: cosi' i pacchetti del ponte vengono salvati come dati.
+-- I due dispositivi che trasmettono (MAC senza separatori, come li normalizza la piattaforma),
+-- attivi e assegnati all'Arslantepe Master User
 INSERT INTO device(id, name, mac_address, latitude, longitude, project_id, tod_id,
                    email_owner, activated)
 SELECT nextval('device_seq'), v.nome, v.mac, 38.3817, 38.3611, p.id, t.id,
@@ -68,16 +69,17 @@ SELECT nextval('device_seq'), v.nome, v.mac, 38.3817, 38.3611, p.id, t.id,
 FROM project p, type_of_device t,
      (VALUES ('Arslantepe DFCC', 'A0DD6C84DFCC'),
              ('Arslantepe E714', '10061CECE714')) AS v(nome, mac)
-WHERE p.name = 'HERITAGE' AND t.name = 'ArslantepeNode';
+WHERE p.name = 'VOLCANO' AND t.name = 'ArslantepeNode';
 
--- Notifica del rischio chimico: allarme a 1, al massimo un messaggio ogni 60 minuti.
--- Il canale Telegram (chat id) si imposta dalla finestra "Alert Settings" della piattaforma.
+-- Notifica del rischio chimico nel gruppo Telegram di VOLCANO: al massimo una ogni 60 minuti.
+-- Per i dispositivi ArslantepeNode e' l'unica notifica (alerts.prediction-only-device-types).
 INSERT INTO alert_config_signal(id, project_id, signal_key, trigger_value, interval_min)
 SELECT nextval('alert_config_signal_seq'), p.id, 'chemical_risk_alarm', 1, 60
-FROM project p WHERE p.name = 'HERITAGE';
+FROM project p WHERE p.name = 'VOLCANO'
+ON CONFLICT DO NOTHING;
 
 COMMIT;
 
-SELECT id, name, theme, device_id_label, hmac_required FROM project ORDER BY id;
-SELECT d.name, d.mac_address, d.activated FROM device d
-JOIN project p ON p.id = d.project_id WHERE p.name = 'HERITAGE';
+SELECT d.name, d.mac_address, d.activated, d.email_owner, t.name AS tipo
+FROM device d JOIN project p ON p.id = d.project_id JOIN type_of_device t ON t.id = d.tod_id
+WHERE p.name = 'VOLCANO' AND t.name = 'ArslantepeNode';

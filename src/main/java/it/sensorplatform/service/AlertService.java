@@ -26,6 +26,26 @@ public class AlertService {
     private final AlertConfigGlobalRepository globalRepo;
     private final TelegramBotService telegramBotService;
 
+    /**
+     * Tipi di dispositivo per cui si notifica solo l'allarme del servizio di previsione.
+     * I dispositivi di Arslantepe stanno in VOLCANO: le soglie di default del progetto
+     * (particolato, pressione) non sono pensate per un sito a 900 m con polvere fine
+     * persistente e genererebbero notifiche continue nel gruppo di VOLCANO.
+     */
+    @org.springframework.beans.factory.annotation.Value("${alerts.prediction-only-device-types:ArslantepeNode}")
+    private String predictionOnlyDeviceTypes = "ArslantepeNode";
+
+    private boolean isPredictionOnly(Device device) {
+        if (device == null || device.getTod() == null || device.getTod().getName() == null)
+            return false;
+        String type = device.getTod().getName().trim();
+        for (String t : predictionOnlyDeviceTypes.split(",")) {
+            if (t.trim().equalsIgnoreCase(type))
+                return true;
+        }
+        return false;
+    }
+
     public AlertService(AlertConfigSignalRepository signalRepo,
             AlertConfigGlobalRepository globalRepo,
             TelegramBotService telegramBotService) {
@@ -49,11 +69,12 @@ public class AlertService {
         int globalInterval = global.getIntervalMin();
 
         List<String> alertLines = new ArrayList<>();
+        boolean predictionOnly = isPredictionOnly(device);
 
         // controlla segnali numerici
         for (MeasurementSample m : measurements) {
             String key = m.key() != null ? m.key().toLowerCase(Locale.ROOT) : null;
-            if (key == null)
+            if (key == null || predictionOnly)
                 continue;
 
             AlertConfigSignal cfg = signalRepo
@@ -100,7 +121,7 @@ public class AlertService {
         // controlla booleani e stati
         for (IndicatorSample i : indicators) {
             String key = i.key() != null ? i.key().toLowerCase(Locale.ROOT) : null;
-            if (key == null)
+            if (key == null || (predictionOnly && !"chemical_risk_alarm".equals(key)))
                 continue;
 
             AlertConfigSignal cfg = signalRepo

@@ -25,7 +25,9 @@ import it.sensorplatform.model.Device;
 /**
  * Client del servizio di previsione del rischio chimico (servizio_previsione/).
  *
- * Per i progetti abilitati (prediction.projects, default HERITAGE) invia CO2 e
+ * Per i tipi di dispositivo abilitati (prediction.device-types, default ArslantepeNode:
+ * il modello e' addestrato solo sui dati di Arslantepe, che stanno nel progetto VOLCANO
+ * insieme ad altri dispositivi) invia CO2 e
  * umidita' di ogni misura al servizio e ne riceve la probabilita' di un episodio
  * critico entro 1-2 ore. Se il servizio non e' configurato, non risponde o non ha
  * ancora abbastanza storia, restituisce Optional.empty(): la misura viene comunque
@@ -42,24 +44,24 @@ public class PredictionClient {
     static final String KEY_HUMIDITY = "humidity_percent";
 
     private final String url;
-    private final Set<String> projects;
+    private final Set<String> deviceTypes;
     private final HttpClient http = HttpClient.newBuilder()
             .connectTimeout(Duration.ofSeconds(2)).build();
     private final ObjectMapper json = new ObjectMapper();
 
     public PredictionClient(@Value("${prediction.url:}") String url,
-            @Value("${prediction.projects:HERITAGE}") String projects) {
+            @Value("${prediction.device-types:ArslantepeNode}") String deviceTypes) {
         this.url = url == null ? "" : url.trim();
-        this.projects = Arrays.stream(projects.split(","))
+        this.deviceTypes = Arrays.stream(deviceTypes.split(","))
                 .map(s -> s.trim().toUpperCase(Locale.ROOT))
                 .filter(s -> !s.isEmpty())
                 .collect(Collectors.toSet());
     }
 
     public boolean isEnabledFor(Device device) {
-        return !url.isEmpty() && device != null && device.getProject() != null
-                && device.getProject().getName() != null
-                && projects.contains(device.getProject().getName().toUpperCase(Locale.ROOT));
+        return !url.isEmpty() && device != null && device.getTod() != null
+                && device.getTod().getName() != null
+                && deviceTypes.contains(device.getTod().getName().trim().toUpperCase(Locale.ROOT));
     }
 
     public Optional<Prediction> predict(Device device, String deviceId, Instant ts, Map<String, Object> metrics) {
