@@ -7,7 +7,7 @@
 -- Prima creare dall'interfaccia l'utente "Arslantepe Master User" in VOLCANO e annotarne
 -- l'email: i dispositivi gli vengono assegnati come proprietario. Poi:
 --
---   sudo -u postgres pg_dump DataStreamDB > ~/backup_prima_arslantepe.sql
+--   sudo -u postgres pg_dump -Fc DataStreamDB > ~/backup_prima_arslantepe.dump
 --   sudo -u postgres psql DataStreamDB -v email_proprietario='<email dell utente>' \
 --        -f deploy/arslantepe_installa.sql
 --

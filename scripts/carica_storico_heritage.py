@@ -131,13 +131,14 @@ def main():
     ap.add_argument("--fuso", default="Etc/GMT-1")
     ap.add_argument("--dispositivo")
     ap.add_argument("--limite", type=int)
+    ap.add_argument("--file-chiave", help="file con la chiave del progetto (non va nel repository)")
     ap.add_argument("--progetto", type=int, default=101, help="101 = VOLCANO, dove stanno i dispositivi di Arslantepe")
     # sul server Nginx limita la frequenza: una pausa fra un invio e l'altro (secondi)
     ap.add_argument("--pausa", type=float, default=0.0)
     a = ap.parse_args()
 
     chiave = os.environ.get("API_KEY_HERITAGE")
-    file_chiave = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "chiave_heritage.txt")
+    file_chiave = a.file_chiave or os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "chiave_heritage.txt")
     if not chiave and os.path.exists(file_chiave):
         chiave = open(file_chiave, encoding="ascii").read().strip()
     if not chiave:

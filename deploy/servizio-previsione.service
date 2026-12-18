@@ -1,0 +1,16 @@
+[Unit]
+Description=AetherSense - servizio di previsione del rischio chimico (Arslantepe)
+After=network.target
+Before=aethersense.service
+
+[Service]
+Type=simple
+User=root
+WorkingDirectory=/root/AetherSense/servizio_previsione
+# solo in locale sulla macchina: la piattaforma lo chiama su 127.0.0.1:8091, Nginx non lo espone
+ExecStart=/root/AetherSense/servizio_previsione/.venv/bin/python servizio_previsione.py --host 127.0.0.1 --porta 8091
+Restart=on-failure
+RestartSec=10
+
+[Install]
+WantedBy=multi-user.target
