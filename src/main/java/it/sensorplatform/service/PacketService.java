@@ -74,6 +74,17 @@ public class PacketService {
 
         Device device = existing.get();
 
+        // La chiave API e' stata verificata per packet.getProjectId(): il dispositivo deve
+        // appartenere a quello stesso progetto, altrimenti con la chiave di un progetto si
+        // potrebbero scrivere misure sui dispositivi di un altro.
+        if (packet.getProjectId() != null && device.getProject() != null
+                && !packet.getProjectId().equals(device.getProject().getId())) {
+            System.out.println("PacketService.handlePacket - device " + device.getId()
+                    + " does not belong to project " + packet.getProjectId());
+            throw new org.springframework.web.server.ResponseStatusException(
+                    org.springframework.http.HttpStatus.FORBIDDEN, "Device not in project");
+        }
+
         Double latitude = packet.getLatitude();
         Double longitude = packet.getLongitude();
         boolean hasValidCoordinates = hasValidCoordinate(latitude) && hasValidCoordinate(longitude);

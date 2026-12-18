@@ -63,7 +63,13 @@ public class PacketControllerRest {
             return ResponseEntity.status(HttpStatus.UNAUTHORIZED).build();
         }
 
-        if (hmacSignature != null && !hmacSignature.isBlank()) {
+        boolean hasSignature = hmacSignature != null && !hmacSignature.isBlank();
+        if (!hasSignature && project.isHmacRequired()) {
+            System.out.println("PacketControllerRest.handle - missing HMAC for project " + project.getName());
+            return ResponseEntity.status(HttpStatus.UNAUTHORIZED).build();
+        }
+
+        if (hasSignature) {
             String rawBody = null;
             if (httpRequest instanceof RawBodyCachingFilter.CachedBodyHttpServletRequest cached) {
                 rawBody = cached.getRawBody();

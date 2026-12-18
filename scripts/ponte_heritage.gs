@@ -14,7 +14,7 @@
  *       FOGLIO_ORIGINE_ID    ID del foglio "Arslantepe Site Sensors" (la parte
  *                            dell'indirizzo fra /d/ e /edit); se manca, lo
  *                            script legge il foglio in cui e' installato
- *       AETHERSENSE_URL      indirizzo completo, es. https://.../api/packets
+ *       AETHERSENSE_URL      https://sensors.joinyourteam.it/api/packets
  *       AETHERSENSE_API_KEY  chiave generata per il progetto 151
  *     (la chiave NON va scritta in questo file).
  *  3. Eseguire una volta `inizializza` : segna come gia' inviate le righe
@@ -31,7 +31,11 @@ var CONFIG = {
   latitude: 38.3817,
   longitude: 38.3611,
   righePerEsecuzione: 300,   // per scheda: resta nei 6 minuti di Apps Script
-  pacchettiInParallelo: 20
+  // Nginx limita la frequenza delle richieste su /api/packets: pochi pacchetti alla volta,
+  // con una pausa fra un blocco e l'altro. Un rifiuto per troppe richieste ferma l'invio
+  // senza perdere righe: riprende all'esecuzione successiva.
+  pacchettiInParallelo: 5,
+  pausaFraBlocchiMs: 1000
 };
 
 // Intestazione della colonna -> chiave del dizionario dei segnali della piattaforma.
@@ -116,6 +120,7 @@ function esegui_(invia) {
         var esito = controlla_(mac_(sh), risposte);
         if (!esito) break;
         inviate += blocco.length;
+        Utilities.sleep(CONFIG.pausaFraBlocchiMs);
       }
       props.setProperty(chiaveRiga_(sh), String(ultima + inviate));
       Logger.log(mac_(sh) + ': inviate ' + inviate + ' righe (fino alla ' + (ultima + inviate) + ')');
@@ -201,7 +206,9 @@ function controlla_(mac, risposte) {
     var codice = risposte[i].getResponseCode();
     var testo = risposte[i].getContentText();
     if (codice === 200 && testo.indexOf('DATA') >= 0) continue;
-    var motivo = codice === 401 ? 'chiave o firma rifiutata'
+    var motivo = codice === 429 || codice === 503 ? 'troppe richieste (limite di Nginx), si riprova dopo'
+               : codice === 403 ? 'dispositivo di un altro progetto'
+               : codice === 401 ? 'chiave o firma rifiutata'
                : codice === 400 ? 'pacchetto non valido'
                : testo.indexOf('NEW_DEVICE') >= 0 ? 'dispositivo non registrato in HERITAGE'
                : testo.indexOf('ACTIVATION') >= 0 ? 'dispositivo da attivare (manca proprietario)'

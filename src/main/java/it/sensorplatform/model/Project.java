@@ -134,4 +134,20 @@ public class Project {
 	public void setDeviceIdLabel(String deviceIdLabel) {
 		this.deviceIdLabel = deviceIdLabel;
 	}
+
+	/**
+	 * Se true, POST /api/packets rifiuta i pacchetti del progetto privi di firma HMAC.
+	 * I progetti esistenti restano a false (firmware non ancora aggiornato); i nuovi lo
+	 * attivano da subito. Colonna nullable: le righe esistenti valgono false.
+	 */
+	@Column(name = "hmac_required")
+	private Boolean hmacRequired;
+
+	public boolean isHmacRequired() {
+		return Boolean.TRUE.equals(hmacRequired);
+	}
+
+	public void setHmacRequired(Boolean hmacRequired) {
+		this.hmacRequired = hmacRequired;
+	}
 }

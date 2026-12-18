@@ -129,6 +129,18 @@ public class AlertService {
                             + " (threshold ≥ " + triggerValue + ")");
                     updateLastAlertSent(cfg, projectId, key, globalInterval);
                 }
+            } else if ("chemical_risk_alarm".equals(key)) {
+                // allarme del servizio di previsione (HERITAGE): testo leggibile con la probabilita'
+                if (value == 1) {
+                    Double p = measurements.stream()
+                            .filter(m -> "chemical_risk_probability".equalsIgnoreCase(m.key()))
+                            .map(MeasurementSample::value).filter(java.util.Objects::nonNull)
+                            .findFirst().orElse(null);
+                    alertLines.add("⚠️ <b>Rischio chimico entro 1-2 ore</b>"
+                            + (p != null ? ": probabilità " + Math.round(p) + "%" : "")
+                            + " (CO₂ e umidità verso la soglia critica)");
+                    updateLastAlertSent(cfg, projectId, key, globalInterval);
+                }
             } else {
                 // booleano: alert se value == 1
                 if (value == 1) {

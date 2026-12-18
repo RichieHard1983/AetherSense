@@ -23,6 +23,7 @@ import json
 import os
 import re
 import sys
+import time
 from datetime import datetime, time
 from zoneinfo import ZoneInfo
 
@@ -106,11 +107,20 @@ def pacchetto(mac, intest, riga, fuso):
     }
 
 
-def invia(sessione, url, chiave, p):
+def invia(sessione, url, chiave, p, pausa):
     corpo = json.dumps(p, separators=(",", ":"))          # solo ASCII
     firma = hmac.new(chiave.encode(), corpo.encode(), hashlib.sha256).hexdigest()
-    r = sessione.post(url, data=corpo, timeout=30, headers={
-        "Content-Type": "application/json", "X-API-Key": chiave, "X-HMAC-Signature": firma})
+    attesa = 5
+    while True:
+        r = sessione.post(url, data=corpo, timeout=30, headers={
+            "Content-Type": "application/json", "X-API-Key": chiave, "X-HMAC-Signature": firma})
+        if r.status_code not in (429, 503) or attesa > 300:
+            break
+        print(f"  troppe richieste (HTTP {r.status_code}): attendo {attesa} s", flush=True)
+        time.sleep(attesa)                                 # limite di Nginx su /api/packets
+        attesa *= 2
+    if pausa:
+        time.sleep(pausa)
     return r.status_code, r.text
 
 
@@ -122,6 +132,8 @@ def main():
     ap.add_argument("--fuso", default="Etc/GMT-1")
     ap.add_argument("--dispositivo")
     ap.add_argument("--limite", type=int)
+    # sul server Nginx limita la frequenza: una pausa fra un invio e l'altro (secondi)
+    ap.add_argument("--pausa", type=float, default=0.0)
     a = ap.parse_args()
 
     chiave = os.environ.get("API_KEY_HERITAGE")
@@ -152,11 +164,12 @@ def main():
             if p is None:
                 scartate += 1
             else:
-                codice, testo = invia(sessione, a.url, chiave, p)
+                codice, testo = invia(sessione, a.url, chiave, p, a.pausa)
                 if codice != 200 or "DATA" not in testo:
                     print(f"{mac}: fermo alla riga {n + 1} - HTTP {codice} {testo}")
                     print("  NEW_DEVICE = dispositivo non registrato in HERITAGE; "
-                          "ACTIVATION = dispositivo senza proprietario; 401 = chiave sbagliata")
+                          "ACTIVATION = dispositivo senza proprietario; 401 = chiave o firma sbagliata; "
+                          "403 = dispositivo di un altro progetto")
                     break
                 inviate += 1
             fatto[mac] = n
