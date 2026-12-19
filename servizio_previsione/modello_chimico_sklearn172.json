@@ -1,0 +1,24 @@
+{
+  "versione": "chimico-gb-2026-11-17",
+  "algoritmo": "GradientBoostingClassifier (200 alberi, profondita' 5, learning rate 0.05)",
+  "addestrato_su": "dati vecchi fino al 24/04/2026 (file DATI DEFINITIVI ASRLANTEPE), finestre pre-evento",
+  "validato_su": "A0DD6C84DFCC, 24/04/2026 - 29/10/2026: precision 0.90, recall 0.81 per episodio a soglia 0.90",
+  "evento": "CO2 > 500 ppm e umidita' > 60%, previsto con 1-2 ore di anticipo",
+  "scikit_learn": "1.7.2",
+  "file": "stesso modello di modelli_allarme.pkl, risalvato con scikit-learn 1.7.2 per Python 3.10 (server): probabilita' identiche su 128.196 righe",
+  "soglie_mensili": {
+    "1": 0.95,
+    "2": 0.95,
+    "3": 0.93,
+    "4": 0.93,
+    "5": 0.93,
+    "6": 0.9,
+    "7": 0.9,
+    "8": 0.9,
+    "9": 0.9,
+    "10": 0.9,
+    "11": 0.95,
+    "12": 0.95
+  },
+  "nota_soglie": "Soglia di allarme per mese: 0.90 misurata (giugno-ottobre), 0.93 e 0.95 stime prudenziali da ricalibrare con i dati invernali."
+}

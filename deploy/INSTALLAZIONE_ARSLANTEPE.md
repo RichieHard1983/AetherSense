@@ -17,9 +17,11 @@ Controllo: LTRAD, FIRE e VOLCANO si aprono come prima (Hibernate aggiunge da sol
 theme, device_id_label e hmac_required alla tabella project).
 
 ## 2. Servizio di previsione
-    python3 --version                                # serve 3.11 o superiore (scikit-learn 1.8)
+    # il server ha Python 3.10: si usa il modello risalvato con scikit-learn 1.7.2
+    # (modello_chimico_sklearn172.joblib, probabilita' identiche all'originale)
+    apt-get install -y python3.10-venv               # solo se "python3 -m venv" da' errore
     cd ~/AetherSense/servizio_previsione
-    python3 -m venv .venv && .venv/bin/pip install pandas scikit-learn==1.8.0 joblib
+    python3 -m venv .venv && .venv/bin/pip install pandas scikit-learn==1.7.2 joblib
     sudo cp ../deploy/servizio-previsione.service /etc/systemd/system/
     sudo systemctl daemon-reload && sudo systemctl enable --now servizio-previsione
     curl -s http://127.0.0.1:8091/salute             # deve rispondere "stato": "ok"

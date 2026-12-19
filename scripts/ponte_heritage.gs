@@ -32,12 +32,13 @@ var CONFIG = {
   // Coordinate del sito, usate dalla piattaforma per attivare il dispositivo.
   latitude: 38.3817,
   longitude: 38.3611,
-  righePerEsecuzione: 300,   // per scheda: resta nei 6 minuti di Apps Script
-  // Nginx limita la frequenza delle richieste su /api/packets: pochi pacchetti alla volta,
-  // con una pausa fra un blocco e l'altro. Un rifiuto per troppe richieste ferma l'invio
-  // senza perdere righe: riprende all'esecuzione successiva.
+  // Nginx ammette 60 richieste al minuto per indirizzo (raffica massima 20): 5 pacchetti
+  // ogni 6 secondi sono 50 al minuto. Ogni 5 minuti arrivano poche righe nuove per scheda;
+  // 100 righe per esecuzione restano entro i 6 minuti di Apps Script. Un rifiuto per troppe
+  // richieste ferma l'invio senza perdere righe: riprende all'esecuzione successiva.
+  righePerEsecuzione: 100,
   pacchettiInParallelo: 5,
-  pausaFraBlocchiMs: 1000
+  pausaFraBlocchiMs: 6000
 };
 
 // Intestazione della colonna -> chiave del dizionario dei segnali della piattaforma.
