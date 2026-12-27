@@ -23,7 +23,7 @@ import json
 import os
 import re
 import sys
-import time
+from time import sleep
 from datetime import datetime, time
 from zoneinfo import ZoneInfo
 
@@ -116,10 +116,10 @@ def invia(sessione, url, chiave, p, pausa):
         if r.status_code not in (429, 503) or attesa > 300:
             break
         print(f"  troppe richieste (HTTP {r.status_code}): attendo {attesa} s", flush=True)
-        time.sleep(attesa)                                 # limite di Nginx su /api/packets
+        sleep(attesa)                                 # limite di Nginx su /api/packets
         attesa *= 2
     if pausa:
-        time.sleep(pausa)
+        sleep(pausa)
     return r.status_code, r.text
 
 
@@ -171,7 +171,11 @@ def main():
             if p is None:
                 scartate += 1
             else:
-                codice, testo = invia(sessione, a.url, chiave, p, a.pausa)
+                try:
+                    codice, testo = invia(sessione, a.url, chiave, p, a.pausa)
+                except requests.RequestException as e:   # si salva il punto e si puo' riprendere
+                    print(f"{mac}: fermo alla riga {n + 1} - piattaforma non raggiungibile ({e})")
+                    break
                 if codice != 200 or "DATA" not in testo:
                     print(f"{mac}: fermo alla riga {n + 1} - HTTP {codice} {testo}")
                     print("  NEW_DEVICE = dispositivo non registrato in HERITAGE; "
