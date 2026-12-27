@@ -166,10 +166,12 @@ function pacchetto_(mac, intest, riga, tz) {
 
 /**
  * Data e ora del foglio -> istante UTC.
- * Lo script che compila il foglio (PopolaFogli) scrive l'ora "Rome: UTC+1" fissa, senza ora
- * legale: si legge quindi l'ora come appare nel foglio e la si interpreta in UTC+1.
+ * Le ore del foglio sono quelle della Turchia (UTC+3, senza ora legale), nonostante
+ * l'intestazione "Rome: UTC+1" dello script che lo compila: verificato confrontando l'ultima
+ * riga con l'ora attuale e l'andamento della pressione con la stazione meteo, in inverno e in
+ * estate. Si legge l'ora come appare nel foglio e la si interpreta in quel fuso.
  */
-var FUSO_DATI = 'GMT+01:00';
+var FUSO_DATI = 'Europe/Istanbul';
 
 function istante_(data, ora, tz) {
   if (!(data instanceof Date)) return null;

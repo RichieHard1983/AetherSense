@@ -13,7 +13,7 @@ Uso (Git Bash):
     python carica_storico_heritage.py "Arslantepe Site Sensors.xlsx"                # tutto
 
 Opzioni: --url (default http://localhost:8090/api/packets), --fuso (fuso orario
-delle date del foglio, default Etc/GMT-1 = UTC+1 fisso), --dispositivo MAC, --limite N.
+delle date del foglio, default Europe/Istanbul = UTC+3), --dispositivo MAC, --limite N.
 Riprende da dove si era fermato grazie al file avanzamento_storico.json.
 """
 import argparse
@@ -127,8 +127,8 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("excel")
     ap.add_argument("--url", default="http://localhost:8090/api/packets")
-    # il foglio e' scritto in ora "Rome: UTC+1" fissa (script PopolaFogli): Etc/GMT-1 = UTC+1
-    ap.add_argument("--fuso", default="Etc/GMT-1")
+    # le ore del foglio sono quelle della Turchia (UTC+3, senza ora legale), verificato
+    ap.add_argument("--fuso", default="Europe/Istanbul")
     ap.add_argument("--dispositivo")
     ap.add_argument("--limite", type=int)
     ap.add_argument("--file-chiave", help="file con la chiave del progetto (non va nel repository)")

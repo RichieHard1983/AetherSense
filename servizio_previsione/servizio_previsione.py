@@ -39,9 +39,10 @@ COLONNE = ["co2", "humidity", "co2_trend", "co2_ma15", "co2_ma30",
            "humidity_trend", "humidity_ma15", "ora", "mese"]
 CAMPIONI_STORIA = 31                 # shift(30) richiede 31 misure
 RANGE_VALIDI = {"co2": (300, 5000), "humidity": (0, 100)}
-# Ora e mese come nei dati di addestramento: il foglio e' scritto in ora "Rome: UTC+1"
-# fissa, senza ora legale (script PopolaFogli che compila il foglio di Arslantepe).
-FUSO_SITO = timezone(timedelta(hours=1))
+# Ora e mese come nei dati di addestramento, cioe' come scritti nel foglio: ora della Turchia
+# (UTC+3, senza ora legale), verificata sui dati. Il ponte converte con lo stesso fuso, per cui
+# l'ora ricostruita qui coincide con quella del foglio usata in addestramento.
+FUSO_SITO = timezone(timedelta(hours=3))
 BUCO_MASSIMO = timedelta(minutes=30)      # oltre: la storia non e' piu' contigua
 
 # Chiavi del dizionario dei segnali della piattaforma
