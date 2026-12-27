@@ -135,6 +135,9 @@ def main():
     ap.add_argument("--progetto", type=int, default=101, help="101 = VOLCANO, dove stanno i dispositivi di Arslantepe")
     # sul server Nginx limita la frequenza: una pausa fra un invio e l'altro (secondi)
     ap.add_argument("--pausa", type=float, default=0.0)
+    # invia solo le righe con ora precedente a questo istante UTC (es. 2026-12-27T16:39:29Z):
+    # le righe successive le ha gia' inviate il ponte
+    ap.add_argument("--fino")
     a = ap.parse_args()
 
     chiave = os.environ.get("API_KEY_HERITAGE")
@@ -144,6 +147,7 @@ def main():
     if not chiave:
         sys.exit("Manca la chiave: eseguire prima ./crea_chiave_heritage.sh")
     fuso = ZoneInfo(a.fuso)
+    fino = a.fino and datetime.fromisoformat(a.fino.replace("Z", "+00:00")).strftime("%Y-%m-%dT%H:%M:%SZ")
     fatto = json.load(open(AVANZAMENTO)) if os.path.exists(AVANZAMENTO) else {}
     sessione = requests.Session()
 
@@ -162,6 +166,8 @@ def main():
             if a.limite and inviate >= a.limite:
                 break
             p = pacchetto(mac, intest, riga, fuso, a.progetto)
+            if p is not None and fino and p["timestamp"] >= fino:
+                p = None
             if p is None:
                 scartate += 1
             else:
