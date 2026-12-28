@@ -1,6 +1,7 @@
 package it.sensorplatform.repository;
 
 import it.sensorplatform.model.SampleEntity;
+import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.Query;
@@ -17,11 +18,11 @@ public interface SampleRepository extends JpaRepository<SampleEntity, Long> {
                         String devEui,
                         Instant timestamp);
 
-        @Query("SELECT s FROM SampleEntity s " +
-                        "WHERE s.deviceId = :deviceId " +
-                        "ORDER BY s.timestamp ASC")
-        List<SampleEntity> findByDeviceIdOrderByTimestamp(
-                        @Param("deviceId") String deviceId);
+        // solo le misure piu' recenti: un dispositivo puo' averne centinaia di migliaia,
+        // e caricarle tutte per mostrarne poche esaurirebbe la memoria del server
+        List<SampleEntity> findByDeviceIdOrderByTimestampDesc(String deviceId, Pageable pageable);
+
+        Optional<SampleEntity> findFirstByDeviceIdOrderByTimestampDesc(String deviceId);
 
         @Modifying
         @Query("DELETE FROM SampleEntity s " +

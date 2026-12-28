@@ -6,6 +6,7 @@ import static it.sensorplatform.model.Credentials.VOLCANO_ADMIN_ROLE;
 
 import java.time.Instant;
 import java.time.temporal.ChronoUnit;
+import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
 import java.util.Locale;
@@ -15,6 +16,7 @@ import java.util.stream.Collectors;
 import java.time.Instant;
 import java.time.temporal.ChronoUnit;
 
+import org.springframework.data.domain.PageRequest;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.Authentication;
@@ -73,11 +75,11 @@ public class DeviceTelemetryController {
         if (telemetryKey == null) {
             return ResponseEntity.ok(Collections.emptyList());
         }
-        List<SampleEntity> samples = sampleRepository.findByDeviceIdOrderByTimestamp(telemetryKey);
-        if (samples.isEmpty()) {
+        Optional<SampleEntity> last = sampleRepository.findFirstByDeviceIdOrderByTimestampDesc(telemetryKey);
+        if (last.isEmpty()) {
             return ResponseEntity.ok(Collections.emptyList());
         }
-        SampleEntity sample = samples.get(samples.size() - 1);
+        SampleEntity sample = last.get();
         List<SpecDTO> specs = sample.getMeasurements().stream()
                 .filter(m -> m.getType() != null)
                 .map(m -> {
@@ -110,11 +112,11 @@ public class DeviceTelemetryController {
             return ResponseEntity.noContent().build();
         }
 
-        List<SampleEntity> all = sampleRepository.findByDeviceIdOrderByTimestamp(telemetryKey);
-        if (all.isEmpty()) {
+        Optional<SampleEntity> last = sampleRepository.findFirstByDeviceIdOrderByTimestampDesc(telemetryKey);
+        if (last.isEmpty()) {
             return ResponseEntity.noContent().build();
         }
-        TelemetrySampleDTO dto = TelemetrySampleDTO.fromEntity(all.get(all.size() - 1));
+        TelemetrySampleDTO dto = TelemetrySampleDTO.fromEntity(last.get());
         return ResponseEntity.ok(dto);
     }
 
@@ -131,8 +133,10 @@ public class DeviceTelemetryController {
             return ResponseEntity.ok(Collections.emptyList());
         }
         int safeLimit = Math.max(1, Math.min(limit, MAX_HISTORY));
-        List<SampleEntity> all = sampleRepository.findByDeviceIdOrderByTimestamp(telemetryKey);
-        List<SampleEntity> limited = all.subList(Math.max(0, all.size() - safeLimit), all.size());
+        // le ultime misure, rimesse in ordine crescente di tempo come si aspetta il grafico
+        List<SampleEntity> limited = new ArrayList<>(sampleRepository
+                .findByDeviceIdOrderByTimestampDesc(telemetryKey, PageRequest.of(0, safeLimit)));
+        Collections.reverse(limited);
         List<TelemetrySampleDTO> history = limited.stream()
                 .map(TelemetrySampleDTO::fromEntity)
                 .collect(Collectors.toList());

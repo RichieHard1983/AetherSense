@@ -10,7 +10,8 @@ import lombok.NoArgsConstructor;
 
 
 @Entity
-@Table(name = "sample", uniqueConstraints =  @UniqueConstraint(columnNames = {"dev_eui", "timestamp"}))
+@Table(name = "sample", uniqueConstraints =  @UniqueConstraint(columnNames = {"dev_eui", "timestamp"}),
+        indexes = @Index(name = "idx_sample_device_timestamp", columnList = "device_id, timestamp"))
 @Getter
 @Setter
 @NoArgsConstructor

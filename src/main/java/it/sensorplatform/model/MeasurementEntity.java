@@ -10,6 +10,8 @@ import lombok.NoArgsConstructor;
 @Getter
 @Setter
 @NoArgsConstructor
+// PostgreSQL non indicizza da solo le chiavi esterne: senza, ogni misura letta scorre la tabella
+@Table(indexes = @Index(name = "idx_measurement_sample", columnList = "sample_id"))
 public class MeasurementEntity {
     public enum MeasurementType {
         MEASUREMENT, INDICATOR
